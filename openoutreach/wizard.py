@@ -174,7 +174,7 @@ def _ask_llm(config: SiteConfig) -> None:
 
 def _ask_bettercontact(config: SiteConfig) -> None:
     _say(
-        "\n  BetterContact — free account, 40 credits, no card.\n\n"
+        "\n  BetterContact — free account, 50 credits, no card.\n\n"
         "  Finding leads costs nothing. One credit buys one verified work email, and\n"
         "  only when you ask for addresses.\n\n"
         "  Get a key (affiliate link — supports the project, no markup to you):\n"
