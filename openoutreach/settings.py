@@ -56,13 +56,9 @@ STATE_DIR = state_dir(ROOT_DIR)
 DATABASE_PATH = Path(os.environ.get("OPENOUTREACH_DB") or STATE_DIR / "data" / "db.sqlite3").expanduser()
 DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-# The sender resolves its own root at import time, and left alone it would answer
-# `~/.openoutsend` — a second home appearing behind the operator's back for prompt lines
-# nobody would think to look for. Set before `openoutsend.defaults` is imported below,
-# which is why that import is not at the top of the file.
+# Left alone, the sender would answer `~/.openoutsend` for its root — a second home
+# appearing behind the operator's back for prompt lines nobody would think to look for.
 os.environ.setdefault("OUTSEND_HOME", str(STATE_DIR))
-
-from openoutsend import defaults as send_defaults  # noqa: E402
 
 # Spelled out rather than splatted from each child's `defaults.APPS`: this is the list
 # that says what one process is, and reading it should not mean opening two other
@@ -105,10 +101,9 @@ DATABASES = {
 }
 
 # Splatted rather than spelled out — see the module docstring. The finder is handed this
-# host's database path because this host owns it; the sender reads its own names from the
-# environment, `OUTSEND_HOME` included, which is set above.
+# host's database path because this host owns it; the sender has no settings of its own
+# to splat, and reads what it runs with from the environment on every call.
 globals().update(find_defaults.app_settings(STATE_DIR, DATABASE_PATH))
-globals().update(send_defaults.app_settings())
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

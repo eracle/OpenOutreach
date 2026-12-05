@@ -41,9 +41,11 @@ Three modules and one app, and nothing else.
 - **`settings.py` — the registry.** Both children are Django *projects* that are also reusable
   *apps*; this is a third host for them. `INSTALLED_APPS` is **spelled out** rather than splatted
   from each child's `defaults.APPS` — this is the list that says what one process is, and reading
-  it should not mean opening two other packages — but the *settings names* each child's apps read
-  come from `defaults.app_settings()`, splatted, so a new requirement lands in one place instead of
-  drifting between three settings modules. **Labels are namespaced in the children**
+  it should not mean opening two other packages — but the *settings names* the finder's apps read
+  come from `openoutfind.defaults.app_settings()`, splatted, so a new requirement lands in one place
+  instead of drifting between settings modules. The sender has no settings to splat: it reads what
+  it runs with from `OUTSEND_*` on every call (its `core/config.py`), which is what `export()` sets.
+  **Labels are namespaced in the children**
   (`outfind_core`, `outfind_crm`, `outsend_core`, `outsend_leads`, `outsend_emails`) because two
   apps cannot share a label; a namespaced label changes every **table name**, so never hard-code
   one — ask the model (`Lead._meta.db_table`). This host's own app is namespaced for the same
@@ -51,10 +53,8 @@ Three modules and one app, and nothing else.
   - **`django.contrib.sites`** is the finder's (`setup_crm` seeds Site 1); **`auth`** is the
     sender's (`emails.Message` points at `AUTH_USER_MODEL`) and holds the one operator both
     children read.
-  - **`OUTSEND_HOME` is set here, before `openoutsend.defaults` is imported.** The sender
-    resolves its own root at import time and would otherwise answer `~/.openoutsend` — a second
-    home appearing behind the operator's back. That import is deliberately not at the top of the
-    file.
+  - **`OUTSEND_HOME` is set here**, to this host's state dir. Left alone the sender would answer
+    `~/.openoutsend` for its root — a second home appearing behind the operator's back.
   - **`DJANGO_ALLOW_ASYNC_UNSAFE`** is set by `openoutfind.defaults.allow_async_unsafe()` before
     `django.setup()`: the finder's agents drive async pydantic-ai from a sync boundary.
 - **`config/models.py` — the one model, and the two vocabularies.** `SiteConfig` is a singleton
