@@ -59,16 +59,16 @@ jobs:
         with:
           python-version: "3.12"
 
-      # The version in pyproject.toml is the *base*: major and minor are declared there and
-      # bumped by hand when the change deserves it; the patch is how many commits have
-      # landed since the first release. Monotonic across a base bump (0.1.20 → 0.2.21),
-      # unique per commit, and nothing has to be committed for it.
+      # The version in pyproject.toml is the *base*: major and minor, bumped by hand. The
+      # patch is how many commits have landed since the tag `v<base>.0`, cut on the commit
+      # that bumps the base and pushed before it, so that commit releases `<base>.0` and
+      # each later one the next patch. Unique per commit; nothing has to be committed.
       - name: Derive the version from the commit count
         id: version
         run: |
           set -euo pipefail
           base=$(grep -m1 '^version = ' pyproject.toml | cut -d'"' -f2 | cut -d. -f1,2)
-          patch=$(git rev-list --count v0.1.0..HEAD)
+          patch=$(git rev-list --count "v${base}.0..HEAD")
           version="${base}.${patch}"
           echo "Releasing ${version}"
           sed -i "0,/^version = .*/s//version = \"${version}\"/" pyproject.toml
